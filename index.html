@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DDL Maxx specimen collection guide</title>
+<meta name="claude:search" content="A searchable specimen collection guide for laboratory staff. Type a test code or test name to see the specimen type, tube or container, volume, stability, turnaround time, rejection criteria and collection remarks. Filter by department or send-out country and spot discontinued tests. Works like a lab test directory or test menu lookup.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Kantumruy+Pro:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* Format: Kantumruy Pro · Title #261E6A 20pt bold · Key info #057A42 12pt bold · Normal text black 12pt */
+:root,:root[data-theme]{color-scheme:light;--bg:#fff;--ink:#000;--blue:#261E6A;--green:#057A42;--teal:#261E6A;--mut:#000;--rule:#dcdce6;--soft:#f3f3f8;--red:#b3261e;--redbg:#fdecea}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:12pt/1.55 "Kantumruy Pro",system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:"Kantumruy Pro",system-ui,sans-serif;font-weight:700;font-size:20pt;line-height:1.25;color:var(--blue);margin:0}
+.k{color:var(--green);font-weight:700;font-size:12pt}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 clamp(16px,3vw,32px)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{background:#fff;padding:24px 0 16px;border-top:6px solid var(--blue);border-bottom:1px solid var(--rule)}
+header .lab{margin:0 0 4px}
+header p.sub{margin:8px 0 0;max-width:70ch}
+.note{background:#f2f8f4;border-bottom:1px solid var(--rule);padding:10px 0}
+.note b{color:var(--green)}
+</style>
+<header>
+  <div class="wrap">
+    <p class="lab k">DDL Maxx Medical Laboratory</p>
+    <h1>Specimen collection guide</h1>
+    <p class="sub">Search any test by code or name to check specimen, tube, volume, stability, turnaround time and rejection criteria before collecting.</p>
+  </div>
+</header>
+<div class="note"><div class="wrap"><b>Stability note:</b> blood stability is for separated serum and plasma. Unseparated samples are shorter: up to 24 h at room temperature and up to 48 h at 2–8 °C (less for tests such as glucose and electrolytes). If unsure, confirm with the technical team.</div></div>
+
+<style>
+.bar{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--rule);padding:14px 0 10px}
+.sr{display:flex;gap:10px;align-items:center}
+.sr input{flex:1;height:52px;border:2px solid var(--teal);border-radius:10px;padding:0 16px;font-size:17px;background:var(--bg)}
+.sr button{height:52px;padding:0 16px;border:1px solid var(--rule);border-radius:10px;background:var(--soft);cursor:pointer}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:10px 0 4px;scrollbar-width:thin}
+.chip{flex:none;min-height:40px;padding:0 14px;border-radius:20px;border:1px solid var(--rule);background:var(--bg);cursor:pointer;font-size:12pt;white-space:nowrap}
+.chip[aria-pressed=true]{background:var(--blue);border-color:var(--blue);color:#fff;font-weight:700}
+.chip small{opacity:.75;margin-left:4px;font-size:11pt}
+.opts{display:flex;flex-wrap:wrap;gap:6px 18px;align-items:center;padding-top:6px}
+.opts label{display:flex;gap:8px;align-items:center;min-height:36px;cursor:pointer}
+.opts input{width:18px;height:18px;accent-color:var(--teal)}
+#count{margin-left:auto;font-weight:700;color:var(--green)}
+@media(max-width:600px){#count{margin-left:0;width:100%}}
+</style>
+<div class="bar">
+  <div class="wrap">
+    <div class="sr">
+      <input id="q" type="search" placeholder="Test code or name, e.g. DB001, HbA1c, stool" autocomplete="off" aria-label="Search tests">
+      <button id="clr" type="button">Clear</button>
+    </div>
+    <div class="chips" id="depts" role="group" aria-label="Department"></div>
+    <div class="opts">
+      <label><input type="checkbox" id="hideStop"> Hide discontinued tests</label>
+      <label><input type="checkbox" id="onlyFilled"> Only tests with full collection info</label>
+      <span id="count" aria-live="polite">Loading tests…</span>
+    </div>
+  </div>
+</div>
+
+<style>
+main{padding:8px 0 60px}
+.list{list-style:none;margin:0;padding:0}
+.row{display:grid;grid-template-columns:7.5em minmax(0,1fr) auto;gap:4px 16px;align-items:start;padding:14px 8px;border-bottom:1px solid var(--rule);cursor:pointer;border-radius:6px}
+.row:hover{background:var(--soft)}
+.code{font-weight:700;color:var(--green);font-size:12pt}
+.name{font-weight:700;color:var(--green);font-size:12pt}
+.meta{grid-column:2;display:flex;flex-wrap:wrap;gap:4px 14px;align-items:center}
+.tat{font-weight:700;color:var(--green);white-space:nowrap;text-align:end}
+.tat span{display:block;font-weight:400;color:#000;font-size:11pt}
+.stop .name{text-decoration:line-through;text-decoration-color:var(--red)}
+.badge{display:inline-block;font-size:10pt;font-weight:700;padding:1px 8px;border-radius:10px;background:var(--soft);color:var(--blue);margin-left:6px;vertical-align:2px;text-decoration:none}
+.badge.red{background:var(--redbg);color:var(--red)}
+.dots{display:inline-flex;gap:4px;align-items:center}
+.dot{width:12px;height:12px;border-radius:50%;border:1px solid rgba(0,0,0,.25);display:inline-block}
+.empty{padding:40px 0;color:var(--mut);text-align:center}
+@media(max-width:600px){.row{grid-template-columns:minmax(0,1fr) auto}.row .code{grid-column:1}.row .name{grid-column:1/-1;grid-row:2}.meta{grid-column:1/-1}.tat{grid-row:1;grid-column:2}}
+</style>
+<main class="wrap">
+  <ul class="list" id="list"></ul>
+  <p class="empty" id="empty" hidden>No test matches. Try a shorter word or another department.</p>
+</main>
+
+<style>
+#dlg{border:0;padding:0;max-width:760px;width:calc(100% - 24px);max-height:calc(100% - 24px);border-radius:14px;background:var(--bg);color:var(--ink);box-shadow:0 20px 60px rgba(0,0,0,.35)}
+#dlg::backdrop{background:rgba(5,20,22,.55)}
+.dh{background:#fff;padding:20px 64px 16px 22px;position:sticky;top:0;border-top:6px solid var(--blue);border-bottom:1px solid var(--rule)}
+.dh .c{font-weight:700;color:var(--green)}
+.dh h2{margin-top:4px}
+.dh .d{margin-top:6px}
+.x{position:absolute;top:12px;right:12px;width:44px;height:44px;border-radius:22px;border:0;background:var(--soft);color:var(--blue);font-size:22px;cursor:pointer}
+.key{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-bottom:1px solid var(--rule)}
+.key div{padding:14px 22px;border-right:1px solid var(--rule)}
+.key div:last-child{border-right:0}
+.key b{display:block;color:var(--green);font-weight:700}
+.key span{white-space:pre-line}
+@media(max-width:600px){.key{grid-template-columns:minmax(0,1fr)}.key div{border-right:0;border-bottom:1px solid var(--rule)}}
+.sec{padding:14px 22px;border-bottom:1px solid var(--rule)}
+.sec h3{margin:0 0 4px;font-size:12pt;font-weight:700;color:var(--green)}
+.sec p{margin:0;white-space:pre-line}
+.alert{margin:14px 22px 0;padding:10px 14px;border-radius:8px;background:var(--redbg);color:var(--red);font-weight:600}
+.miss{font-style:italic}
+.foot{padding:14px 22px 20px;display:flex;gap:10px;flex-wrap:wrap}
+.foot button{min-height:44px;padding:0 16px;border-radius:8px;border:1px solid var(--rule);background:var(--soft);cursor:pointer}
+</style>
+<dialog id="dlg" aria-labelledby="dt"><div id="dbody"></div></dialog>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let data=[],dept='All';
+const MISS='Not filled in yet. Confirm with the technical team.';
+const TUBES=[
+ [/\bred[- ]?top|plain red|red plain|plain tube|serum separator|\bsst\b|gold/i,'#d32f2f','Red / SST (serum)'],
+ [/lavender|purple|edta/i,'#9c6ad6','Lavender (EDTA)'],
+ [/light[- ]?blue|citrate/i,'#64b5f6','Light blue (citrate)'],
+ [/gr[ae]y[- ]?top|fluoride/i,'#9e9e9e','Grey (fluoride)'],
+ [/green|heparin/i,'#43a047','Green (heparin)'],
+ [/urine/i,'#f4d03f','Urine container'],
+ [/stool|feces|faeces/i,'#8d6e63','Stool container'],
+ [/swab/i,'#ffffff','Swab']
+];
+const tubes=r=>{const t=r.tube+' '+r.specimen;return TUBES.filter(x=>x[0].test(t))};
+const dots=r=>{const t=tubes(r);return t.length?`<span class="dots" title="${esc(t.map(x=>x[2]).join(', '))}">${t.map(x=>`<i class="dot" style="background:${x[1]}"></i>`).join('')}</span>`:''};
+const short=s=>{s=(s||'').replace(/^•\s*/,'').split('\n')[0];return s.length>70?s.slice(0,68)+'…':s};
+const id=r=>'t-'+(r.code||('n'+r.no)).replace(/[^A-Za-z0-9-]/g,'');
+const filled=r=>r.specimen&&r.tube;
+
+function row(r,i){
+  const b=(r.stopped?'<span class="badge red">Discontinued</span>':'')+r.flags.filter(f=>f!=="Don't have test").map(f=>`<span class="badge">${esc(f)}</span>`).join('');
+  return `<li class="row${r.stopped?' stop':''}" data-i="${i}" tabindex="0" role="button">
+  <span class="code">${esc(r.code||'—')}</span>
+  <span class="name">${esc(r.name)}${b}</span>
+  <span class="tat">${esc(short(r.tat)||'—')}<span>TAT</span></span>
+  <span class="meta">${dots(r)}<span>${esc(short(r.specimen)||'Specimen not filled in')}</span><span>${esc(r.dept)}</span></span></li>`;
+}
+function render(){
+  const q=$('#q').value.trim().toLowerCase(),words=q.split(/\s+/).filter(Boolean);
+  const hs=$('#hideStop').checked,of=$('#onlyFilled').checked;
+  const out=[];
+  data.forEach((r,i)=>{
+    if(dept!=='All'&&r.dept!==dept)return;
+    if(hs&&r.stopped)return;
+    if(of&&!filled(r))return;
+    if(words.length&&!words.every(w=>r._s.includes(w)))return;
+    out.push([r,i]);
+  });
+  if(words.length){const c=q.toUpperCase();out.sort((a,b)=>(b[0].code.toUpperCase().startsWith(c))-(a[0].code.toUpperCase().startsWith(c)))}
+  $('#list').innerHTML=out.map(([r,i])=>row(r,i)).join('');
+  $('#empty').hidden=out.length>0;
+  $('#count').textContent=`${out.length} of ${data.length} tests`;
+  try{localStorage.setItem('ddl-scg',JSON.stringify({dept,hs,of}))}catch(e){}
+}
+function chips(){
+  const c={};data.forEach(r=>c[r.dept]=(c[r.dept]||0)+1);
+  const ds=['All',...Object.keys(c).sort((a,b)=>a.startsWith('Sample')-b.startsWith('Sample')||c[b]-c[a])];
+  $('#depts').innerHTML=ds.map(d=>`<button class="chip" type="button" data-d="${esc(d)}" aria-pressed="${d===dept}">${esc(d.replace('Sample Send Out – ','Send out · '))}<small>${d==='All'?data.length:c[d]}</small></button>`).join('');
+}
+function field(t,v,cls=''){return `<div class="sec ${cls}"><h3>${t}</h3>${v?`<p>${esc(v)}</p>`:`<p class="miss">${MISS}</p>`}</div>`}
+function open(i,push=true){
+  const r=data[i];if(!r)return;
+  const tb=tubes(r);
+  $('#dbody').innerHTML=`<div class="dh"><div class="c">${esc(r.code||'No code')}${r.flags.length?' · '+esc(r.flags.join(' · ')):''}</div><h2 id="dt">${esc(r.name)}</h2><div class="d">${esc(r.dept)}${tb.length?' · '+esc(tb.map(x=>x[2]).join(', ')):''}</div><button class="x" type="button" id="xb" aria-label="Close">×</button></div>
+  ${r.stopped?'<div class="alert">This test is discontinued or no longer performed. Do not collect without checking with the technical team.</div>':''}
+  <div class="key"><div><b>Volume</b><span>${r.volume?esc(r.volume):'—'}</span></div><div><b>Turnaround time</b><span>${r.tat?esc(r.tat):'—'}</span></div><div><b>Result template</b><span>${r.template?esc(r.template.replace(/\.pdf$/i,'')):'—'}</span></div></div>
+  ${field('Specimen type',r.specimen)}${field('Tube / container',r.tube)}${field('Stability',r.stability.replace(/•\s*(20°C–25°C|2°C–8°C):\s*(\n|$)/g,'').trim())}${field('Remarks',r.remark)}${field('Reject if',r.reject,'rej')}
+  <div class="foot"><button type="button" id="cp">Copy summary</button><button type="button" id="cl">Close</button></div>`;
+  if(!$('#dlg').open)$('#dlg').showModal();
+  $('#dlg').scrollTop=0;
+  $('#xb').onclick=$('#cl').onclick=()=>$('#dlg').close();
+  $('#cp').onclick=e=>{const t=`${r.code} ${r.name}\nSpecimen: ${r.specimen||'-'}\nTube: ${r.tube||'-'}\nVolume: ${r.volume||'-'}\nStability: ${r.stability||'-'}\nTAT: ${r.tat||'-'}`;navigator.clipboard.writeText(t).then(()=>e.target.textContent='Copied',()=>e.target.textContent='Copy not allowed here')};
+  if(push&&location.hash!=='#'+id(r))history.replaceState(null,'','#'+id(r));
+}
+$('#dlg').addEventListener('close',()=>{if(location.hash)history.replaceState(null,'',location.pathname+location.search)});
+$('#dlg').addEventListener('click',e=>{if(e.target===$('#dlg'))$('#dlg').close()});
+$('#list').addEventListener('click',e=>{const li=e.target.closest('.row');if(li)open(+li.dataset.i)});
+$('#list').addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.classList.contains('row')){e.preventDefault();open(+e.target.dataset.i)}});
+$('#depts').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;dept=b.dataset.d;chips();render()});
+$('#q').addEventListener('input',render);
+$('#clr').onclick=()=>{$('#q').value='';render();$('#q').focus()};
+$('#hideStop').onchange=$('#onlyFilled').onchange=render;
+document.addEventListener('keydown',e=>{if(e.key==='/'&&document.activeElement!==$('#q')&&!$('#dlg').open){e.preventDefault();$('#q').focus()}});
+const fromHash=()=>{const h=location.hash.slice(1);if(!h)return;const i=data.findIndex(r=>id(r)===h);if(i>=0)open(i,false)};
+window.addEventListener('hashchange',fromHash);
+try{const s=JSON.parse(localStorage.getItem('ddl-scg')||'{}');if(s.dept)dept=s.dept;$('#hideStop').checked=!!s.hs;$('#onlyFilled').checked=!!s.of}catch(e){}
+const K=['no','code','name','dept','specimen','tube','volume','stability','remark','tat','reject','template','flags','stopped'];
+Promise.all([0,1,2,3,4,5].map(n=>fetch('d'+n+'.bin').then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}))).then(bs=>new Response(new Blob(bs).stream().pipeThrough(new DecompressionStream('gzip'))).json()).then(rows=>{
+  data=rows.map(a=>Object.fromEntries(K.map((k,i)=>[k,k==='stopped'?!!a[i]:a[i]])));data.forEach(r=>r._s=[r.code,r.name,r.specimen,r.tube,r.dept,r.flags.join(' ')].join(' ').toLowerCase());
+  if(dept!=='All'&&!data.some(r=>r.dept===dept))dept='All';
+  chips();render();fromHash();
+}).catch(()=>{$('#count').textContent='Could not load the test list. Reload the page.'});
+}
+</script>
+</body>
+</html>
