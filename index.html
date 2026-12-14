@@ -99,7 +99,10 @@ main{padding:8px 0 60px}
 .dh h2{margin-top:4px}
 .dh .d{margin-top:6px}
 .x{position:absolute;top:12px;right:12px;width:44px;height:44px;border-radius:22px;border:0;background:var(--soft);color:var(--blue);font-size:22px;cursor:pointer}
-.key{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-bottom:1px solid var(--rule)}
+.key{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));border-bottom:1px solid var(--rule)}
+.tpls{display:flex;flex-wrap:wrap;gap:8px;margin-top:4px}
+.tpl{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:8px 14px;border-radius:8px;background:var(--blue);color:#fff;font-weight:700;text-decoration:none}
+.tpl:hover{opacity:.9}
 .key div{padding:14px 22px;border-right:1px solid var(--rule)}
 .key div:last-child{border-right:0}
 .key b{display:block;color:var(--green);font-weight:700}
@@ -138,7 +141,7 @@ const id=r=>'t-'+(r.code||('n'+r.no)).replace(/[^A-Za-z0-9-]/g,'');
 const filled=r=>r.specimen&&r.tube;
 
 function row(r,i){
-  const b=(r.stopped?'<span class="badge red">Discontinued</span>':'')+r.flags.filter(f=>f!=="Don't have test").map(f=>`<span class="badge">${esc(f)}</span>`).join('');
+  const b=(r.stopped?'<span class="badge red">Discontinued</span>':'')+r.flags.filter(f=>f!=="Don't have test").map(f=>`<span class="badge">${esc(f)}</span>`).join('')+(r.tpl&&r.tpl.length?'<span class="badge">Template</span>':'');
   return `<li class="row${r.stopped?' stop':''}" data-i="${i}" tabindex="0" role="button">
   <span class="code">${esc(r.code||'—')}</span>
   <span class="name">${esc(r.name)}${b}</span>
@@ -173,7 +176,8 @@ function open(i,push=true){
   const tb=tubes(r);
   $('#dbody').innerHTML=`<div class="dh"><div class="c">${esc(r.code||'No code')}${r.flags.length?' · '+esc(r.flags.join(' · ')):''}</div><h2 id="dt">${esc(r.name)}</h2><div class="d">${esc(r.dept)}${tb.length?' · '+esc(tb.map(x=>x[2]).join(', ')):''}</div><button class="x" type="button" id="xb" aria-label="Close">×</button></div>
   ${r.stopped?'<div class="alert">This test is discontinued or no longer performed. Do not collect without checking with the technical team.</div>':''}
-  <div class="key"><div><b>Volume</b><span>${r.volume?esc(r.volume):'—'}</span></div><div><b>Turnaround time</b><span>${r.tat?esc(r.tat):'—'}</span></div><div><b>Result template</b><span>${r.template?esc(r.template.replace(/\.pdf$/i,'')):'—'}</span></div></div>
+  <div class="key"><div><b>Volume</b><span>${r.volume?esc(r.volume):'—'}</span></div><div><b>Turnaround time</b><span>${r.tat?esc(r.tat):'—'}</span></div></div>
+  <div class="sec"><h3>Result template</h3>${r.tpl&&r.tpl.length?`<div class="tpls">${r.tpl.map(([l,u])=>`<a class="tpl" href="${esc(u)}" target="_blank" rel="noopener">${esc(l)} <span aria-hidden="true">↗</span></a>`).join('')}</div>`:(r.template?`<p>${esc(r.template.replace(/\.pdf$/i,''))} <span class="miss">(file not linked in the sheet)</span></p>`:'<p class="miss">No template attached.</p>')}</div>
   ${field('Specimen type',r.specimen)}${field('Tube / container',r.tube)}${field('Stability',r.stability.replace(/•\s*(20°C–25°C|2°C–8°C):\s*(\n|$)/g,'').trim())}${field('Remarks',r.remark)}${field('Reject if',r.reject,'rej')}
   <div class="foot"><button type="button" id="cp">Copy summary</button><button type="button" id="cl">Close</button></div>`;
   if(!$('#dlg').open)$('#dlg').showModal();
@@ -194,7 +198,7 @@ document.addEventListener('keydown',e=>{if(e.key==='/'&&document.activeElement!=
 const fromHash=()=>{const h=location.hash.slice(1);if(!h)return;const i=data.findIndex(r=>id(r)===h);if(i>=0)open(i,false)};
 window.addEventListener('hashchange',fromHash);
 try{const s=JSON.parse(localStorage.getItem('ddl-scg')||'{}');if(s.dept)dept=s.dept;$('#hideStop').checked=!!s.hs;$('#onlyFilled').checked=!!s.of}catch(e){}
-const K=['no','code','name','dept','specimen','tube','volume','stability','remark','tat','reject','template','flags','stopped'];
+const K=['no','code','name','dept','specimen','tube','volume','stability','remark','tat','reject','template','flags','stopped','tpl'];
 Promise.all([0,1,2,3,4,5].map(n=>fetch('d'+n+'.bin').then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}))).then(bs=>new Response(new Blob(bs).stream().pipeThrough(new DecompressionStream('gzip'))).json()).then(rows=>{
   data=rows.map(a=>Object.fromEntries(K.map((k,i)=>[k,k==='stopped'?!!a[i]:a[i]])));data.forEach(r=>r._s=[r.code,r.name,r.specimen,r.tube,r.dept,r.flags.join(' ')].join(' ').toLowerCase());
   if(dept!=='All'&&!data.some(r=>r.dept===dept))dept='All';
